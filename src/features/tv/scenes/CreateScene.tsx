@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "motion/react";
 import type { PhaseProps } from "@/features/game/props";
 import { useCountdown } from "@/features/game/useRoom";
 import { creatingPhrase, roundTitle, tip } from "@/lib/content/phrases";
-import { getTemplate } from "@/lib/templates";
 import { TemplateThumb } from "@/components/meme/MemeView";
 import { sfx } from "@/lib/sfx";
 import { useRotation } from "../hooks";
@@ -225,7 +224,7 @@ export function CreateScene({ view, api }: PhaseProps) {
                       À vos{" "}
                       <span style={{ color: INK, background: FLUO.yellow, padding: "0 0.14em", borderRadius: 14, display: "inline-block", transform: "rotate(-1.5deg)" }}>mèmes</span> !
                     </div>
-                    <div style={{ fontSize: 38, fontWeight: 700, color: "#c9c6e6", marginTop: 12 }}>Choisis ton gabarit, trouve la légende qui tue, et valide.</div>
+                    <div style={{ fontSize: 38, fontWeight: 700, color: "#c9c6e6", marginTop: 12 }}>Choisis ton mème, trouve la légende qui tue, et valide.</div>
                   </div>
                 </div>
               )}
@@ -341,7 +340,6 @@ function RoundTitle({ text }: { text: string }) {
 
 function ForcedTemplate({ templateId, w, h }: { templateId: string; w: number; h: number }) {
   const height = useMemeHeight(templateId);
-  const name = getTemplate(templateId)?.name;
   const labelH = 86;
   const border = 6;
   const footH = 64;
@@ -352,7 +350,7 @@ function ForcedTemplate({ templateId, w, h }: { templateId: string; w: number; h
     <div style={{ width: w, height: h, flex: "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0 }}>
       <div style={{ height: labelH, display: "flex", alignItems: "flex-start" }}>
         <Chip color={FLUO.pink} size={34} style={{ transform: "rotate(-2deg)" }}>
-          <Emo id="framed-picture" size={42} /> Même gabarit pour tous
+          <Emo id="framed-picture" size={42} /> Le même mème pour tous
         </Chip>
       </div>
       <div
@@ -371,8 +369,8 @@ function ForcedTemplate({ templateId, w, h }: { templateId: string; w: number; h
           <TemplateThumb templateId={templateId} fit="contain" eager />
         </div>
       </div>
-      <div style={{ ...HAND, height: footH - 16, fontSize: (name?.length ?? 0) > 24 ? 36 : 44, lineHeight: 1.1, color: "#c9c6e6", marginTop: 16, whiteSpace: "nowrap", maxWidth: w, overflow: "hidden", textOverflow: "ellipsis" }}>
-        {name ? `« ${name} »` : "À toi la meilleure légende !"}
+      <div style={{ ...HAND, height: footH - 16, fontSize: 44, lineHeight: 1.1, color: "#c9c6e6", marginTop: 16, whiteSpace: "nowrap", maxWidth: w, overflow: "hidden", textOverflow: "ellipsis" }}>
+        À toi la meilleure légende !
       </div>
     </div>
   );

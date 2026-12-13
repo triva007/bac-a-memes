@@ -75,7 +75,6 @@ export function TemplateCard({ templateId, name, index, selected = false, badge,
           </span>
         ) : null}
       </span>
-      <span className="block truncate border-t-[3px] border-ink px-1.5 py-[5px] font-display text-[0.72rem] font-extrabold leading-tight md:px-2.5 md:py-1.5 md:text-[0.82rem]">{name}</span>
     </motion.button>
   );
 }

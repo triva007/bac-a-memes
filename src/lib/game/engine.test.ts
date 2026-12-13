@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import { CLASS_PROFS } from "@/lib/content/situations";
 import {
   HOST_TIMEOUT_MS,
   PLAYER_COLORS,
@@ -40,7 +41,7 @@ describe("création de salle et lobby", () => {
     expect(view.players).toHaveLength(1);
     expect(view.players[0]).toMatchObject({ id: "h", name: "Mme Dupont", avatar: "fox", isHost: true, connected: true, score: 0, done: false });
     expect(view.me).toEqual({ id: "h", isHost: true, jokersLeft: DEFAULT_SETTINGS.jokers });
-    expect(view.settings).toEqual(DEFAULT_SETTINGS);
+    expect(view.settings).toEqual({ ...DEFAULT_SETTINGS, profs: [...CLASS_PROFS] });
     expect(view.images).toEqual([]);
     expect(view.totalRounds).toBe(DEFAULT_SETTINGS.rounds);
   });

@@ -472,7 +472,7 @@ export function HandLine({ text, size = 48, color = FLUO.yellow, style }: { text
 // ------------------------------------------------------------------ libellés
 
 export const MODE_INFO: Record<string, { label: string; emoji: string; pitch: string }> = {
-  classique: { label: "Classique", emoji: "artist-palette", pitch: "Chacun choisit son gabarit" },
+  classique: { label: "Classique", emoji: "artist-palette", pitch: "Chacun choisit son mème" },
   "meme-image": { label: "Même image", emoji: "framed-picture", pitch: "Tout le monde légende la même image" },
   theme: { label: "Thème imposé", emoji: "bullseye", pitch: "Une situation imposée à tous" },
 };

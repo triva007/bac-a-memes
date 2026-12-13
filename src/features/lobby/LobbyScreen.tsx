@@ -10,18 +10,16 @@ import { LIMITS, type RoomView } from "@/lib/game/types";
 import { sfx } from "@/lib/sfx";
 import { InviteCard } from "./InviteCard";
 import { NamesPanel } from "./NamesPanel";
-import { PersoPanel } from "./PersoPanel";
 import { PlayersPanel } from "./PlayersPanel";
 import { MODES, SettingsEditor, SettingsSummary } from "./SettingsPanel";
 import { useSettingsDraft, type SettingsDraft } from "./useSettingsDraft";
 
-type TabId = "joueurs" | "reglages" | "noms" | "perso";
+type TabId = "joueurs" | "reglages" | "noms";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "joueurs", label: "Joueurs" },
   { id: "reglages", label: "Réglages" },
-  { id: "noms", label: "Noms" },
-  { id: "perso", label: "Pack perso" },
+  { id: "noms", label: "Profs & noms" },
 ];
 
 function Tabs({
@@ -210,7 +208,6 @@ export function LobbyScreen({ view, api }: PhaseProps) {
   const badges: Partial<Record<TabId, number>> = {
     joueurs: view.players.length,
     noms: names,
-    perso: view.images.length,
   };
 
   return (
@@ -233,9 +230,8 @@ export function LobbyScreen({ view, api }: PhaseProps) {
             </div>
             <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${shownTab}`} className="pt-1">
               {shownTab === "joueurs" ? <PlayersPanel view={view} api={api} /> : null}
-              {shownTab === "reglages" ? isHost ? <SettingsEditor view={view} draft={draft} /> : <SettingsSummary view={view} /> : null}
+              {shownTab === "reglages" ? isHost ? <SettingsEditor view={view} draft={draft} api={api} /> : <SettingsSummary view={view} /> : null}
               {shownTab === "noms" ? <NamesPanel view={view} draft={isHost ? draft : null} /> : null}
-              {shownTab === "perso" ? <PersoPanel view={view} api={api} /> : null}
             </div>
           </div>
         </div>

@@ -383,7 +383,7 @@ export function Editor({ view, templateId, templateOk, usedJoker, values, sticke
       sfx.play("error");
       setShowMissing(true);
       const target = missing[0] ?? fields[0];
-      if (!templateOk || !target) notify("Ce gabarit n'est plus disponible : choisis-en un autre.");
+      if (!templateOk || !target) notify("Ce mème n'est plus disponible : choisis-en un autre.");
       else if (missing.length > 0) notify(missing.length === 1 ? `Il manque juste : ${missing[0].label}.` : `Il manque encore : ${missing.map((f) => f.label).join(", ")}.`);
       else notify("Écris au moins un texte, même tout petit.");
       if (target) {
@@ -476,8 +476,8 @@ export function Editor({ view, templateId, templateOk, usedJoker, values, sticke
             {!templateOk ? (
               <div className="card mt-3 p-4 text-center">
                 <Emoji id={perso ? "framed-picture" : "puzzle-piece"} size={44} className="mx-auto" />
-                <p className="mt-1.5 font-display text-[1.05rem] font-extrabold leading-tight">{perso ? "Cette image vient d'être retirée du pack." : "Ce gabarit est introuvable."}</p>
-                <p className="mt-1 text-sm font-medium text-ink/70">{onChangeTemplate ? "Tes textes sont gardés : choisis juste un autre gabarit." : "Rien de grave : tu joueras la prochaine manche."}</p>
+                <p className="mt-1.5 font-display text-[1.05rem] font-extrabold leading-tight">{perso ? "Cette image vient d'être retirée du pack." : "Ce mème est introuvable."}</p>
+                <p className="mt-1 text-sm font-medium text-ink/70">{onChangeTemplate ? "Tes textes sont gardés : choisis juste un autre mème." : "Rien de grave : tu joueras la prochaine manche."}</p>
                 {onChangeTemplate ? (
                   <button type="button" onClick={onChangeTemplate} className="btn btn-blue mt-3 w-full">
                     Choisir un autre gabarit

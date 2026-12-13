@@ -6,9 +6,8 @@ pour tous les joueurs, dans la catégorie « Mèmes connus ».
 
 LES RÈGLES
 - Formats acceptés : jpg, jpeg, png, webp, gif (les GIF restent animés).
-- Le nom du fichier devient le nom affiché du mème.
-  Exemple : ah-denis.jpg  ->  « Ah denis »
-  (les tirets et les tirets bas deviennent des espaces)
+- Le nom du fichier n'est pas affiché dans le jeu (il sert juste à t'y retrouver).
+  Exemple : mister-v-wallah.gif
 - 2 Mo maximum conseillé par image, sinon le jeu rame sur téléphone.
 - Ne renomme pas une image déjà en ligne pendant qu'une partie est en cours.
 

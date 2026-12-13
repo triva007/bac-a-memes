@@ -116,10 +116,10 @@ export function Library({ view, selectedId, onPick, onClose, clock }: LibraryPro
             <Icon name="close" size={20} stroke={3} />
           </button>
         </div>
-        <p className="text-[0.84rem] font-medium leading-snug text-paper/75">Prends ce que tu veux : ton joker n&apos;est consommé que si tu valides ton mème avec un gabarit hors de ta main.</p>
+        <p className="text-[0.84rem] font-medium leading-snug text-paper/75">Prends ce que tu veux : ton joker n&apos;est consommé que si tu valides ton mème avec un mème hors de ta main.</p>
 
         <label className="relative block">
-          <span className="sr-only">Chercher un gabarit par son nom</span>
+          <span className="sr-only">Chercher un mème par son nom</span>
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/55">
             <Icon name="search" size={20} />
           </span>
@@ -135,7 +135,7 @@ export function Library({ view, selectedId, onPick, onClose, clock }: LibraryPro
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
             }}
-            placeholder="Chercher un gabarit…"
+            placeholder="Chercher un mème…"
             className="field !min-h-[48px] !py-2 !pl-10"
             data-testid="library-search"
           />

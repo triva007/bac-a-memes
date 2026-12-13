@@ -7,28 +7,30 @@ import { Icon } from "@/components/ui/Icon";
 import { LIMITS, PERSO_CATEGORY, type GameMode, type RoomView, type Settings } from "@/lib/game/types";
 import { availableCategories } from "@/lib/templates";
 import { sfx } from "@/lib/sfx";
+import type { GameApi } from "@/features/game/props";
 import { SectionCard, Segmented, Stepper, Switch } from "./controls";
+import { PersoPanel } from "./PersoPanel";
 import type { SettingsDraft } from "./useSettingsDraft";
 
 export const MODES: { id: GameMode; title: string; text: string; emoji: string; color: string }[] = [
   {
     id: "classique",
     title: "Classique",
-    text: "Chacun choisit un gabarit dans sa main et le légende à sa sauce.",
+    text: "Chacun choisit un mème parmi ceux proposés et écrit sa légende à sa sauce.",
     emoji: "flower-playing-cards",
     color: "var(--color-fluo-yellow)",
   },
   {
     id: "meme-image",
     title: "Même image pour tous",
-    text: "Toute la classe légende le même gabarit : que la meilleure vanne gagne.",
+    text: "Toute la classe légende le même mème : que la meilleure vanne gagne.",
     emoji: "framed-picture",
     color: "var(--color-fluo-blue)",
   },
   {
     id: "theme",
     title: "Thème imposé",
-    text: "Une situation tombe pour tout le monde, chacun l'illustre avec le gabarit de son choix.",
+    text: "Une situation tombe pour tout le monde, chacun l'illustre avec le mème de son choix.",
     emoji: "bullseye",
     color: "var(--color-fluo-pink)",
   },
@@ -59,6 +61,50 @@ function estimateMinutes(s: Settings, players: number): number {
 }
 
 const PACK_CATEGORY_ID = "memes";
+
+type PaceId = "rapide" | "normale" | "longue";
+const PACES: { id: PaceId; label: string; text: string; emoji: string; values: Pick<Settings, "rounds" | "createSeconds" | "voteSeconds"> }[] = [
+  { id: "rapide", label: "Rapide", text: "2 manches, 1 min pour créer", emoji: "high-voltage", values: { rounds: 2, createSeconds: 60, voteSeconds: 10 } },
+  { id: "normale", label: "Normale", text: "3 manches, 1 min 30 pour créer", emoji: "alarm-clock", values: { rounds: 3, createSeconds: 90, voteSeconds: 15 } },
+  { id: "longue", label: "Longue", text: "5 manches, 2 min pour créer", emoji: "snail", values: { rounds: 5, createSeconds: 120, voteSeconds: 15 } },
+];
+
+function currentPace(s: Settings): PaceId | null {
+  const p = PACES.find((x) => x.values.rounds === s.rounds && x.values.createSeconds === s.createSeconds && x.values.voteSeconds === s.voteSeconds);
+  return p ? p.id : null;
+}
+
+function PacePicker({ settings, onChange }: { settings: Settings; onChange: (v: PaceId) => void }) {
+  const value = currentPace(settings);
+  return (
+    <div role="radiogroup" aria-label="Durée de la partie" className="grid grid-cols-3 gap-2">
+      {PACES.map((p) => {
+        const selected = p.id === value;
+        return (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => {
+              if (selected) return;
+              sfx.play("pop");
+              onChange(p.id);
+            }}
+            className={[
+              "flex min-h-[88px] flex-col items-center justify-center gap-1 rounded-2xl border-[3px] border-ink p-2 text-center outline-none focus-visible:ring-4 focus-visible:ring-fluo-blue",
+              selected ? "bg-fluo-green shadow-[3px_3px_0_0_var(--color-ink)]" : "bg-white opacity-80 hover:opacity-100 active:scale-[0.98]",
+            ].join(" ")}
+          >
+            <Emoji id={p.emoji} size={28} />
+            <span className="font-display text-[1rem] font-extrabold leading-none">{p.label}</span>
+            <span className="text-[0.72rem] font-medium leading-tight text-ink/70">{p.text}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 interface CategoryOption {
   id: string;
@@ -169,7 +215,7 @@ function CategoryPicker({ selected, options, onChange }: { selected: string[]; o
   return (
     <div className="py-1">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[0.98rem] font-bold leading-tight">Catégories de gabarits</span>
+        <span className="text-[0.98rem] font-bold leading-tight">Catégories de mèmes</span>
         <span className="text-[0.8rem] font-semibold text-ink/60">{onCount === all.length ? "toutes" : `${onCount} sur ${all.length}`}</span>
       </div>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Catégories de gabarits">
@@ -189,13 +235,13 @@ function CategoryPicker({ selected, options, onChange }: { selected: string[]; o
   );
 }
 
-/** Réglages modifiables par l'hôte. */
-export function SettingsEditor({ view, draft }: { view: RoomView; draft: SettingsDraft }) {
+/** Réglages modifiables par l'hôte : l'essentiel en haut, le reste replié. */
+export function SettingsEditor({ view, draft, api }: { view: RoomView; draft: SettingsDraft; api?: GameApi }) {
   const s = draft.settings;
   const players = Math.max(2, view.players.filter((p) => p.connected).length);
   const sameImage = s.mode === "meme-image";
   const options = categoryOptions(view.images.length > 0);
-
+  const pace = currentPace(s);
   return (
     <div className="flex flex-col gap-3.5">
       {draft.error ? (
@@ -204,72 +250,81 @@ export function SettingsEditor({ view, draft }: { view: RoomView; draft: Setting
         </p>
       ) : null}
 
-      <SectionCard title="Mode de jeu">
+      <SectionCard title="1. Choisis le mode">
         <ModePicker value={s.mode} onChange={(mode) => draft.set({ mode })} />
       </SectionCard>
 
       <SectionCard
-        title="Rythme"
+        title="2. Choisis la durée"
         hint={
           <>
-            Partie d&apos;environ <strong className="font-bold text-ink">{estimateMinutes(s, players)} min</strong> à {players} joueurs (moins si tout le monde valide vite).
+            Environ <strong className="font-bold text-ink">{estimateMinutes(s, players)} min</strong> à {players} joueurs
+            {pace ? "" : " (réglage perso)"}.
           </>
         }
       >
-        <div className="divide-y-2 divide-ink/10">
-          <Stepper label="Manches" value={s.rounds} min={1} max={8} onChange={(rounds) => draft.set({ rounds })} />
-          <Stepper
-            label="Temps de création"
-            hint="pour fabriquer son mème"
-            value={s.createSeconds}
-            min={30}
-            max={240}
-            values={CREATE_STEPS}
-            format={formatDuration}
-            onChange={(createSeconds) => draft.set({ createSeconds })}
-          />
-          <Stepper
-            label="Temps de vote"
-            hint="par mème"
-            value={s.voteSeconds}
-            min={6}
-            max={40}
-            values={VOTE_STEPS}
-            format={formatDuration}
-            onChange={(voteSeconds) => draft.set({ voteSeconds })}
-          />
-        </div>
+        <PacePicker settings={s} onChange={(id) => draft.set({ ...PACES.find((p) => p.id === id)!.values })} />
       </SectionCard>
 
-      <SectionCard title="Gabarits" hint={sameImage ? "En mode « Même image pour tous », pas de main ni de joker : le gabarit est tiré au sort pour toute la classe." : undefined}>
-        <div className="divide-y-2 divide-ink/10">
-          <Stepper label="Taille de la main" hint="gabarits proposés à chacun" value={s.handSize} min={3} max={10} disabled={sameImage} onChange={(handSize) => draft.set({ handSize })} />
-          <Stepper label="Relances" hint="nouvelle main, par manche" value={s.rerolls} min={0} max={4} disabled={sameImage} onChange={(rerolls) => draft.set({ rerolls })} />
-          <Stepper
-            label="Jokers"
-            hint="piocher dans toute la bibliothèque, par partie"
-            value={s.jokers}
-            min={0}
-            max={5}
-            disabled={sameImage}
-            onChange={(jokers) => draft.set({ jokers })}
-          />
-          <CategoryPicker selected={s.categories} options={options} onChange={(categories) => draft.set({ categories })} />
-        </div>
-      </SectionCard>
+      <p className="px-1 text-center text-[0.9rem] font-semibold text-paper/80">C&apos;est tout ! Appuie sur « Lancer la partie » en bas.</p>
 
-      <SectionCard title="Options">
-        <div className="divide-y-2 divide-ink/10">
-          <Switch label="Stickers" hint="coller des emojis sur son mème" checked={s.stickers} onChange={(stickers) => draft.set({ stickers })} />
-          <Segmented
-            label={"Qui peut ajouter des images\u00a0?"}
-            hint="pour le pack perso de la salle"
-            value={s.uploads}
-            options={UPLOAD_OPTIONS}
-            onChange={(uploads) => draft.set({ uploads })}
-          />
+      <details className="group rounded-2xl border-[2.5px] border-paper/20 bg-ink-2">
+        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-2 px-4 font-display text-[1rem] font-extrabold text-paper outline-none focus-visible:ring-4 focus-visible:ring-fluo-blue">
+          <span>Réglages avancés (facultatif)</span>
+          <Icon name="chevron-right" size={18} className="transition-transform group-open:rotate-90" />
+        </summary>
+        <div className="flex flex-col gap-3.5 p-2 pt-0">
+          <SectionCard title="Rythme détaillé">
+            <div className="divide-y-2 divide-ink/10">
+              <Stepper label="Manches" value={s.rounds} min={1} max={8} onChange={(rounds) => draft.set({ rounds })} />
+              <Stepper
+                label="Temps de création"
+                hint="pour fabriquer son mème"
+                value={s.createSeconds}
+                min={30}
+                max={240}
+                values={CREATE_STEPS}
+                format={formatDuration}
+                onChange={(createSeconds) => draft.set({ createSeconds })}
+              />
+              <Stepper
+                label="Temps de vote"
+                hint="par mème"
+                value={s.voteSeconds}
+                min={6}
+                max={40}
+                values={VOTE_STEPS}
+                format={formatDuration}
+                onChange={(voteSeconds) => draft.set({ voteSeconds })}
+              />
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Mèmes proposés" hint={sameImage ? "En mode « Même image pour tous », le mème est tiré au sort pour toute la classe." : undefined}>
+            <div className="divide-y-2 divide-ink/10">
+              <Stepper label="Mèmes par main" hint="proposés à chacun" value={s.handSize} min={3} max={10} disabled={sameImage} onChange={(handSize) => draft.set({ handSize })} />
+              <Stepper label="Relances" hint="nouvelle main, par manche" value={s.rerolls} min={0} max={4} disabled={sameImage} onChange={(rerolls) => draft.set({ rerolls })} />
+              <Stepper label="Jokers" hint="choisir dans tous les mèmes, par partie" value={s.jokers} min={0} max={5} disabled={sameImage} onChange={(jokers) => draft.set({ jokers })} />
+              <CategoryPicker selected={s.categories} options={options} onChange={(categories) => draft.set({ categories })} />
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Options">
+            <div className="divide-y-2 divide-ink/10">
+              <Switch label="Stickers" hint="coller des emojis sur son mème" checked={s.stickers} onChange={(stickers) => draft.set({ stickers })} />
+              <Segmented
+                label={"Qui peut ajouter des images\u00a0?"}
+                hint="pour les images perso de la salle"
+                value={s.uploads}
+                options={UPLOAD_OPTIONS}
+                onChange={(uploads) => draft.set({ uploads })}
+              />
+            </div>
+          </SectionCard>
+
+          {api ? <PersoPanel view={view} api={api} /> : null}
         </div>
-      </SectionCard>
+      </details>
     </div>
   );
 }
@@ -329,10 +384,10 @@ export function SettingsSummary({ view }: { view: RoomView }) {
           <Live k={s.voteSeconds}>{formatDuration(s.voteSeconds)}</Live> pour noter chaque mème.
         </Row>
         {s.mode === "meme-image" ? (
-          <Row emoji="framed-picture">Un seul gabarit par manche, le même pour toute la classe.</Row>
+          <Row emoji="framed-picture">Un seul mème par manche, le même pour toute la classe.</Row>
         ) : (
           <Row emoji="flower-playing-cards">
-            Main de <Live k={s.handSize}>{s.handSize} gabarits</Live>, <Live k={s.rerolls}>{s.rerolls === 0 ? "aucune relance" : plural(s.rerolls, "relance", "relances")}</Live> par manche,{" "}
+            Main de <Live k={s.handSize}>{s.handSize} mèmes</Live>, <Live k={s.rerolls}>{s.rerolls === 0 ? "aucune relance" : plural(s.rerolls, "relance", "relances")}</Live> par manche,{" "}
             <Live k={s.jokers}>{s.jokers === 0 ? "aucun joker" : plural(s.jokers, "joker", "jokers")}</Live> pour la partie.
           </Row>
         )}

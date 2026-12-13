@@ -188,7 +188,10 @@ export function pickTheme(
 ): { id: string; text: string } | null {
   if (SITUATIONS.length === 0) return null;
   const fresh = SITUATIONS.filter((s) => !alreadyUsed.includes(s.id));
-  const chosen = pickOne(fresh.length > 0 ? fresh : SITUATIONS, rand);
+  // une fois sur deux, une carte écrite pour la classe (vrais noms de profs)
+  const classe = fresh.filter((s) => s.tags?.includes("classe"));
+  const pool = classe.length > 0 && rand() < 0.5 ? classe : fresh.length > 0 ? fresh : SITUATIONS;
+  const chosen = pickOne(pool, rand);
   return { id: chosen.id, text: resolveSituation(chosen.text, ctx, rand) };
 }
 

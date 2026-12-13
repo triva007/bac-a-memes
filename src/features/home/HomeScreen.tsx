@@ -168,7 +168,7 @@ const STEPS: { n: number; title: string; text: string; color: string; tilt: stri
   {
     n: 1,
     title: "Tu pioches",
-    text: "Chacun reçoit une main de gabarits\u00a0: faux bulletin, conversation de groupe, affiche… Choisis-en un.",
+    text: "Chacun reçoit une main de mèmes\u00a0: faux bulletin, conversation de groupe, affiche… Choisis-en un.",
     color: "var(--color-fluo-yellow)",
     tilt: "-rotate-[1.2deg]",
   },

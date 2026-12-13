@@ -40,6 +40,7 @@ export const SITUATION_TAGS = [
   "vie",
   "parents",
   "moments",
+  "classe",
 ] as const;
 export type SituationTag = (typeof SITUATION_TAGS)[number];
 
@@ -658,6 +659,57 @@ const REPLIQUES = section("replique", ["repliques"], [
   "Le dessert du self, selon la dame de la cantine : « Le gras, c'est la vie. »",
 ]);
 
+
+// ------------------------------------------------------------------ la classe
+// Cartes écrites pour NOTRE classe : vrais noms de profs, leurs manies en cours.
+
+/** Les profs de la classe : pré-remplis dans le salon et utilisés par les cartes {prof}. */
+export const CLASS_PROFS: readonly string[] = ["Mme Gentili", "Mme Launay", "Mme Fany", "M. Saloin", "M. Micaud", "M. Falvisaner"];
+
+const CLASSE = section("classe", ["classe"], [
+  "Mme Gentili qui s'énerve parce que t'as respiré trop fort",
+  "Mme Gentili quand quelqu'un dit « bonjour » au lieu de « buenos días »",
+  "Mme Gentili qui crie « ¡ Silencio ! » alors que personne ne parlait",
+  "Mme Gentili au conseil de classe : « Je vais être honnête avec vous… »",
+  "Le niveau de patience de Mme Gentili un lundi à 8 h",
+  "Mme Gentili qui découvre ton bulletin avant toi",
+  "Mme Gentili qui s'énerve, puis s'énerve parce qu'elle s'est énervée",
+  "Mme Launay : « Ça, c'est du niveau quatrième »",
+  "Mme Launay qui efface le tableau avant que t'aies fini de recopier",
+  "Toi devant l'exo 3 de Mme Launay : « Et là, il sort d'où le x ? »",
+  "Mme Launay qui rend les copies en commençant par la pire note",
+  "Mme Launay : « Calculatrice interdite » / La classe entière :",
+  "Mme Launay qui dit « c'est facile » juste avant l'exo le plus dur de l'année",
+  "Mme Fany pendant que M. Saloin essaie de dire « management » en anglais",
+  "Le cours d'ETLV : Mme Fany parle, M. Saloin hoche la tête sans rien comprendre",
+  "M. Saloin : « Yes, of course » (il n'a rien compris)",
+  "Le regard de Mme Fany quand M. Saloin dit « I am agree »",
+  "Mme Fany qui regarde M. Saloin comme toi tu regardes un lundi matin",
+  "Mme Fany qui compte les jours jusqu'à la retraite de M. Saloin",
+  "M. Saloin qui fait 2 heures de cours sur un schéma à 3 flèches",
+  "M. Saloin qui manage la classe : personne ne l'écoute",
+  "Le jour où M. Saloin remplace Mme Fany en anglais",
+  "M. Micaud : triple master, avocat… et il a choisi vous. Pourquoi ?",
+  "La vraie raison pour laquelle M. Micaud a arrêté d'être avocat",
+  "M. Micaud quand on lui demande pourquoi il a quitté le barreau",
+  "M. Micaud qui plaide pour récupérer ton téléphone confisqué",
+  "M. Micaud qui te fait signer un contrat avant de te prêter un stylo",
+  "M. Micaud qui explique le casier judiciaire avec un peu trop de détails",
+  "M. Micaud : « Je peux pas en parler, il y a prescription dans deux ans »",
+  "M. Falvisaner qui plisse les yeux : « Alors… euh… Kant… disons… »",
+  "Le temps que M. Falvisaner finisse sa phrase, t'as eu ton bac",
+  "M. Falvisaner qui réfléchit 40 secondes avant de dire « bonjour »",
+  "M. Falvisaner en vitesse x2 : enfin une vitesse normale",
+  "M. Falvisaner : « La question, c'est… euh… quelle était la question ? »",
+  "M. Falvisaner plisse les yeux : chargement d'une idée, 3 %…",
+  "Toute la classe qui fait semblant de comprendre M. Falvisaner",
+  "En salle des profs : Mme Gentili crie, M. Falvisaner répond trois jours après",
+  "Mme Launay puis M. Falvisaner dans la même journée : la mort lente",
+  "M. Micaud qui défend la classe contre Mme Gentili au conseil de classe",
+  "Le conseil de classe avec Mme Gentili, M. Micaud et M. Saloin",
+  "Le bulletin signé Mme Gentili : « Peut mieux faire »",
+]);
+
 export const SITUATIONS: Situation[] = [
   ...PROFS,
   ...ELEVES,
@@ -675,6 +727,7 @@ export const SITUATIONS: Situation[] = [
   ...VIE,
   ...PARENTS,
   ...MOMENTS,
+  ...CLASSE,
 ];
 
 // ------------------------------------------------------------------ résolution

@@ -17,6 +17,7 @@ import { computeAwards, memePoints } from "./awards";
 import { BOT_AVATARS, BOT_NAMES, botCreateDelay, botScore, botVoteDelay, buildBotMeme } from "./bots";
 import { PACK_CATEGORY, buildPool, dealHands, dealSituations, persoTemplateId, pickForcedTemplate, pickTheme } from "./deal";
 import { deterministicHex, makeRng, shuffle } from "./rng";
+import { CLASS_PROFS } from "@/lib/content/situations";
 import {
   applySettingsPatch,
   cleanAvatar,
@@ -212,7 +213,7 @@ export function createRoom(params: CreateRoomParams): ActionOutcome {
     phaseStartedAt: params.now,
     phaseEndsAt: null,
     round: 0,
-    settings: { ...DEFAULT_SETTINGS, categories: defaultCategories(params.catalog), profs: [], extraNames: [] },
+    settings: { ...DEFAULT_SETTINGS, categories: defaultCategories(params.catalog), profs: [...CLASS_PROFS], extraNames: [] },
     hostId: host.id,
     ownerId: host.id,
     players: [host],

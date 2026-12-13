@@ -60,7 +60,7 @@ export function Picker({ view, handIndex, revealed, onHand, selectedId, onPick, 
         ) : null}
         <h2 className={`min-w-0 flex-1 whitespace-nowrap font-display font-extrabold leading-none text-paper md:text-[1.6rem] ${onBack ? "text-[1.3rem]" : "text-[1.45rem]"}`}>
           {onBack ? "Change de " : "Choisis ton "}
-          <Marker>gabarit</Marker>
+          <Marker>mème</Marker>
         </h2>
         {hands.length > 1 ? (
           <div className="flex flex-none items-center gap-1.5" aria-label={`Main ${handIndex + 1} sur ${hands.length}`} role="img">
