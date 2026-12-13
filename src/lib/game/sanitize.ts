@@ -126,7 +126,7 @@ export function applySettingsPatch(
     ["rounds", 1, 8],
     ["createSeconds", 30, 240],
     ["voteSeconds", 6, 40],
-    ["handSize", 3, 6],
+    ["handSize", 3, 10],
     ["rerolls", 0, 4],
     ["jokers", 0, 5],
   ];
@@ -239,7 +239,11 @@ export function parseAction(raw: unknown): Action | null {
     case "unsubmit":
     case "skip":
     case "again":
+    case "removeBots":
       return { type: raw.type };
+    case "addBots":
+      if (typeof raw.count !== "number" || !Number.isFinite(raw.count)) return null;
+      return { type: "addBots", count: raw.count };
     case "settings":
       if (!isRecord(raw.patch)) return null;
       return { type: "settings", patch: raw.patch as Partial<Settings> };

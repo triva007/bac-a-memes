@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Emoji } from "@/components/ui/Emoji";
 import { PERSO_CATEGORY, PERSO_PREFIX, type RoomView } from "@/lib/game/types";
+import { buildPool } from "@/lib/game/deal";
 import { TEMPLATES, availableCategories } from "@/lib/templates";
 import { TemplateCard } from "./cards";
 import type { TimePressure } from "./hooks";
@@ -42,7 +43,16 @@ export function Library({ view, selectedId, onPick, onClose, clock }: LibraryPro
   const inHand = useMemo(() => new Set((hands ?? []).flat()), [hands]);
 
   const items = useMemo<Item[]>(() => {
-    const base: Item[] = TEMPLATES.map((t) => ({ id: t.id, name: t.name, category: t.category, search: norm(t.name) }));
+    // uniquement les catégories activées par l'hôte (même règle que le serveur)
+    const enabled = new Set(
+      buildPool(
+        TEMPLATES,
+        view.images.map((img) => PERSO_PREFIX + img.id),
+        view.settings.categories,
+        view.settings.handSize,
+      ).base.map((t) => t.id),
+    );
+    const base: Item[] = TEMPLATES.filter((t) => enabled.has(t.id)).map((t) => ({ id: t.id, name: t.name, category: t.category, search: norm(t.name) }));
     const perso: Item[] = view.images.map((img) => ({
       id: PERSO_PREFIX + img.id,
       name: `Image de ${img.byName}`,
@@ -50,7 +60,7 @@ export function Library({ view, selectedId, onPick, onClose, clock }: LibraryPro
       search: norm(`image perso ${img.byName}`),
     }));
     return [...base, ...perso];
-  }, [view.images]);
+  }, [view.images, view.settings.categories, view.settings.handSize]);
 
   const tabs = useMemo(() => {
     const present = new Set(items.map((i) => i.category));
@@ -91,7 +101,7 @@ export function Library({ view, selectedId, onPick, onClose, clock }: LibraryPro
       className="bg-grid fixed inset-0 z-50 flex flex-col text-paper"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
-      <div className="mx-auto flex w-full max-w-[860px] flex-none flex-col gap-2.5 px-4 pb-2 pt-3">
+      <div className="mx-auto flex w-full max-w-[860px] flex-none flex-col gap-2.5 px-4 pb-2 pt-3 md:px-6 lg:max-w-[1080px]">
         <div className="flex items-center gap-2">
           <Emoji id="joker" size={34} className="-rotate-6" />
           <h2 className="min-w-0 flex-1 font-display text-[1.4rem] font-extrabold leading-none">
@@ -154,16 +164,16 @@ export function Library({ view, selectedId, onPick, onClose, clock }: LibraryPro
       </div>
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto w-full max-w-[860px] px-4 pt-2" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }}>
+        <div className="mx-auto w-full max-w-[860px] px-4 pt-2 md:px-6 lg:max-w-[1080px]" style={{ paddingBottom: "max(24px, env(safe-area-inset-bottom))" }}>
           {shown.length > 0 ? (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-3 gap-x-2.5 gap-y-3 md:grid-cols-4 md:gap-x-4 md:gap-y-4 lg:grid-cols-5" data-testid="library-grid">
               {shown.map((it, i) => (
                 <TemplateCard
                   key={it.id}
                   templateId={it.id}
                   name={it.name}
                   index={i}
-                  eager={i < 6}
+                  eager={i < 9}
                   selected={it.id === selectedId}
                   badge={inHand.has(it.id) ? "Dans ta main" : undefined}
                   onPick={onPick}
