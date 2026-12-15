@@ -1284,3 +1284,32 @@ describe("distribution des mains", () => {
     expect(new Set(forced).size).toBe(4);
   });
 });
+
+describe("mode full anonyme", () => {
+  it("aucun vrai pseudo ni avatar choisi ne sort du serveur, du lobby au podium", () => {
+    const sim = new Sim({ players: 6, settings: { anonymous: true, rounds: 2 } });
+    const viewers: (string | null)[] = [null, ...sim.ids];
+    const check = () => {
+      for (const v of viewers) {
+        const json = JSON.stringify(sim.view(v));
+        expect(json).not.toMatch(/Joueur \d/);
+        for (const p of sim.view(v).players) expect(p.avatar).not.toBe("cat");
+      }
+    };
+    check();
+    sim.start();
+    check();
+    sim.playToFinal(() => 3);
+    check();
+    const view = sim.view(null);
+    const names = view.players.map((p) => p.name);
+    expect(new Set(names).size).toBe(names.length);
+    for (const m of view.final!.gallery) expect(names).toContain(m.authorName);
+    for (const a of view.final!.awards) expect(names).toContain(a.playerName);
+  });
+
+  it("désactivé par défaut : les pseudos restent visibles", () => {
+    const sim = new Sim({ players: 3 });
+    expect(sim.view(null).players.map((p) => p.name)).toContain("Joueur 1");
+  });
+});

@@ -166,6 +166,10 @@ export function applySettingsPatch(
     if (!UPLOADS.includes(patch.uploads as Settings["uploads"])) return bad("uploads");
     next.uploads = patch.uploads as Settings["uploads"];
   }
+  if ("anonymous" in patch) {
+    if (typeof patch.anonymous !== "boolean") return bad("anonymous");
+    next.anonymous = patch.anonymous;
+  }
   return { ok: true, settings: next };
 }
 

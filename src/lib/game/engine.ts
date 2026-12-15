@@ -313,7 +313,8 @@ function startRound(d: RoomState, ctx: Ctx, round: number, at: number): void {
   const s = d.settings;
   d.round = round;
   const active = d.players.filter((p) => !p.left);
-  const sitCtx = { profs: s.profs, eleves: [...active.map((p) => p.name), ...s.extraNames] };
+  // mode full anonyme : les cartes ne citent jamais le pseudo d'un joueur
+  const sitCtx = { profs: s.profs, eleves: [...(s.anonymous ? [] : active.map((p) => p.name)), ...s.extraNames] };
   const persoIds = d.images.map((i) => persoTemplateId(i.id));
   const pool = buildPool(ctx.catalog, persoIds, s.categories, s.handSize);
   const cur: RoundState = { participants: {}, theme: null, forcedTemplateId: null, queue: [], index: 0 };
@@ -1255,5 +1256,70 @@ export function buildView(room: RoomState, playerId: string | null, now: number)
     view.final = { ranking, awards: room.awards, gallery };
   }
 
-  return view;
+  return room.settings.anonymous ? anonymize(view, room) : view;
+}
+
+// ------------------------------------------------------------------ mode full anonyme
+
+const ALIASES: { name: string; avatar: string }[] = [
+  { name: "Renard masqué", avatar: "fox" },
+  { name: "Panda secret", avatar: "panda" },
+  { name: "Pingouin X", avatar: "penguin" },
+  { name: "Hibou mystère", avatar: "owl" },
+  { name: "Poulpe caché", avatar: "octopus" },
+  { name: "Koala inconnu", avatar: "koala" },
+  { name: "Grenouille Z", avatar: "frog" },
+  { name: "Tigre fantôme", avatar: "tiger-face" },
+  { name: "Requin furtif", avatar: "shark" },
+  { name: "Licorne anonyme", avatar: "unicorn" },
+  { name: "Hamster espion", avatar: "hamster" },
+  { name: "Paresseux incognito", avatar: "sloth" },
+  { name: "Tortue ninja", avatar: "turtle" },
+  { name: "Lion discret", avatar: "lion" },
+  { name: "Chat de l'ombre", avatar: "cat-face" },
+  { name: "Chien sans nom", avatar: "dog-face" },
+  { name: "Canard agent", avatar: "duck" },
+  { name: "Singe muet", avatar: "see-no-evil-monkey" },
+  { name: "Poulet suspect", avatar: "chicken" },
+  { name: "Fantôme", avatar: "ghost" },
+  { name: "Alien", avatar: "alien" },
+  { name: "Ninja", avatar: "ninja" },
+  { name: "Visage déguisé", avatar: "disguised-face" },
+  { name: "Silhouette", avatar: "bust-in-silhouette" },
+];
+
+/**
+ * Remplace pseudos et avatars par des alias. L'ordre des alias est mélangé
+ * (graine = code de salle), pour qu'on ne puisse pas deviner qui est qui à
+ * l'ordre d'arrivée. Le vrai pseudo ne quitte jamais le serveur.
+ */
+function anonymize(view: RoomView, room: RoomState): RoomView {
+  const order = room.players
+    .map((p) => ({ id: p.id, key: deterministicHex(12, "alias", room.code, p.id) }))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const alias = new Map<string, { name: string; avatar: string }>();
+  order.forEach((o, i) => {
+    const base = ALIASES[i % ALIASES.length];
+    const lap = Math.floor(i / ALIASES.length);
+    alias.set(o.id, lap === 0 ? base : { name: `${base.name} ${lap + 1}`, avatar: base.avatar });
+  });
+  const nameOf = (id: string) => alias.get(id)?.name ?? "Anonyme";
+  const avatarOf = (id: string) => alias.get(id)?.avatar ?? "bust-in-silhouette";
+  const result = (r: MemeResult): MemeResult => ({ ...r, authorName: nameOf(r.authorId), authorAvatar: avatarOf(r.authorId) });
+
+  const out: RoomView = {
+    ...view,
+    players: view.players.map((p) => ({ ...p, name: nameOf(p.id), avatar: avatarOf(p.id) })),
+    images: view.images.map((img) => ({ ...img, byName: nameOf(img.by) })),
+  };
+  if (out.vote?.result) out.vote = { ...out.vote, result: result(out.vote.result) };
+  if (out.results) out.results = { ...out.results, entries: out.results.entries.map(result) };
+  if (out.final) {
+    out.final = {
+      ...out.final,
+      gallery: out.final.gallery.map(result),
+      awards: out.final.awards.map((a) => ({ ...a, playerName: nameOf(a.playerId) })),
+    };
+  }
+  return out;
 }

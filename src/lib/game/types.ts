@@ -93,6 +93,8 @@ export interface Settings {
   stickers: boolean;
   /** qui peut ajouter des images au "pack perso" de la salle */
   uploads: "all" | "host" | "off";
+  /** mode full anonyme : chacun ne voit que des alias (jamais les vrais pseudos ni les auteurs) */
+  anonymous: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -108,6 +110,7 @@ export const DEFAULT_SETTINGS: Settings = {
   extraNames: [],
   stickers: true,
   uploads: "all",
+  anonymous: false,
 };
 
 export const LIMITS = {

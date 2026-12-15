@@ -266,6 +266,15 @@ export function SettingsEditor({ view, draft, api }: { view: RoomView; draft: Se
         <PacePicker settings={s} onChange={(id) => draft.set({ ...PACES.find((p) => p.id === id)!.values })} />
       </SectionCard>
 
+      <SectionCard title="3. Full anonyme ?">
+        <Switch
+          label="Mode full anonyme"
+          hint="Personne ne voit les vrais pseudos : chacun devient un alias (Renard masqué, Panda secret…). Même au classement final, impossible de savoir qui a fait quel mème."
+          checked={s.anonymous === true}
+          onChange={(anonymous) => draft.set({ anonymous })}
+        />
+      </SectionCard>
+
       <p className="px-1 text-center text-[0.9rem] font-semibold text-paper/80">C&apos;est tout ! Appuie sur « Lancer la partie » en bas.</p>
 
       <details className="group rounded-2xl border-[2.5px] border-paper/20 bg-ink-2">
@@ -393,6 +402,9 @@ export function SettingsSummary({ view }: { view: RoomView }) {
         )}
         <Row emoji="open-file-folder">
           Gabarits&nbsp;: <Live k={allOn ? "toutes" : on.map((o) => o.id).join(",")}>{allOn ? "toutes les catégories" : on.map((o) => o.label).join(", ")}</Live>.
+        </Row>
+        <Row emoji="disguised-face">
+          <Live k={s.anonymous === true}>{s.anonymous ? "Mode full anonyme : personne ne voit les vrais pseudos." : "Pseudos visibles."}</Live>
         </Row>
         <Row emoji="sparkles">
           Stickers <Live k={s.stickers}>{s.stickers ? "autorisés" : "désactivés"}</Live>.
