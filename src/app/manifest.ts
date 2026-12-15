@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Bac à Mèmes",
     description: "Le jeu de mèmes de la classe : chacun fabrique le sien, tout le monde note.",
     lang: "fr",
-    start_url: "/",
+    start_url: "/memes",
     display: "standalone",
     orientation: "portrait",
     background_color: "#14132b",

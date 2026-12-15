@@ -225,7 +225,7 @@ function Footer({ view, api }: PhaseProps) {
       return;
     }
     setBusy("leave");
-    api.leave().finally(() => router.push("/"));
+    api.leave().finally(() => router.push("/memes"));
   };
 
   return (

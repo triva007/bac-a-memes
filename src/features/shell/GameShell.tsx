@@ -167,7 +167,7 @@ export function GameShell({ code }: { code: string }) {
 
   const leave = () => {
     setLeaving(true);
-    void api.leave().finally(() => router.replace("/"));
+    void api.leave().finally(() => router.replace("/memes"));
   };
 
   let content: ReactNode;

@@ -27,7 +27,7 @@ export function MessageScreen({
         paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
       }}
     >
-      <Link href="/" aria-label="Bac à Mèmes, retour à l'accueil" className="rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-fluo-blue md:inline-flex md:min-h-[48px] md:items-center">
+      <Link href="/memes" aria-label="Bac à Mèmes, retour à l'accueil" className="rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-fluo-blue md:inline-flex md:min-h-[48px] md:items-center">
         <Logo variant="compact" as="div" />
       </Link>
       <div className="flex w-full flex-1 flex-col items-center justify-center py-8">
@@ -39,7 +39,7 @@ export function MessageScreen({
           <div className="mt-2 text-[1rem] font-medium leading-snug text-ink/75">{children}</div>
           <div className="mt-5 flex flex-col gap-2.5">
             {action ?? (
-              <Link href="/" className="btn w-full">
+              <Link href="/memes" className="btn w-full">
                 <Icon name="home" size={20} />
                 Retour à l&apos;accueil
               </Link>

@@ -96,7 +96,7 @@ export function JoinScreen({ view, join }: { view: RoomView; join: (name: string
       style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}
     >
       <div className="flex justify-center">
-        <Link href="/" aria-label="Bac à Mèmes, retour à l'accueil" className="rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-fluo-blue md:inline-flex md:min-h-[48px] md:items-center">
+        <Link href="/memes" aria-label="Bac à Mèmes, retour à l'accueil" className="rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-fluo-blue md:inline-flex md:min-h-[48px] md:items-center">
           <Logo variant="compact" as="div" />
         </Link>
       </div>
